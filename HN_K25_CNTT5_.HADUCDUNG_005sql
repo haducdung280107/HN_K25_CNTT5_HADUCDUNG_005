@@ -1,0 +1,112 @@
+-- tạo csdl và các bảng
+create database manage;
+-- tạo bảng
+-- câu 1
+use manage;
+create table Departmen(
+	dept_id varchar(5) primary key not null,
+    dep_name varchar(100) not null unique,
+    location varchar(100) not null,
+    manager_name varchar(50) not null
+);
+create table Employee (
+	emp_id varchar(5) primary key not null,
+    emp_name varchar(50) not null,
+    dob date not null,
+    email varchar(100)not null unique,
+    phone varchar(15),
+    dept_id varchar(5) not null,
+    foreign key (dept_id) references Departmen(dept_id)
+);
+create table Project(
+	project_id varchar(5) primary key not null,
+    project_name varchar(20)not null unique,
+    start_date Date not null,
+    end_date date not null,
+    budget decimal(10,2) not null
+);
+create table Assignment(
+	assignment_id int primary key auto_increment not null,
+    emp_id varchar(5)not null,
+    foreign key( emp_id) references Employee(emp_id),
+    project_id varchar(5) not null,
+    foreign key (project_id) references Project(project_id),
+    role varchar(20) not null,
+    hours_worked int not null
+);
+-- Chèn dữ liệu vào bảng
+-- câu 2
+insert into Departmen(dept_id,dep_name,location,manager_name)
+values ('D01','IT','Floor5','Nguyễn Van An'),
+		('D02','HR','Floor2','Tran Thi Binh'),
+        ('D03','Sales','Floor1','Le Van Cuong'),
+        ('D04','Maketing','Floor3','Pham Thi Duong'),
+        ('D05','Finance','Floor4','Hoang Van Tu');
+        
+insert into Employee (emp_id,emp_name,dob,email,phone,dept_id)
+values ('E001','Nguyen Van Tuan','1990-01-01','tuan@gmail.com',0901234567,'D01'),
+		('E002','Tran Thi Lan','1995-05-05','lan@gmail.com',0902345678,'D02'),
+        ('E003','Le Minh Khoi','1992-10-10','khoi@gmail.com',0903456789,'D01'),
+        ('E004','Pham Hoang Nam','1998-12-12','nam@gmail.com',0904567890,'D03'),
+        ('E005','Vu Minh Ha','1996-07-07','tha@gmail.com',0905678901,'D01');
+        
+insert into Project (project_id,project_name,start_date,end_date,budget)
+values ('P001','Website Redesign','2025-01-01','2025-06-01',50000.00),
+		('P002','Mobile app Dev','2025-02-01','2025-08-01',80000.00),
+        ('P003','HR System','2025-03-01','2025-09-01',30000.00),
+        ('P004','Maketing Campaign','2025-04-01','2025-05-01',10000.00),
+        ('P005','Ai Research','2025-05-01','2025-12-31',100000.00);
+        
+insert into Assignment (emp_id,project_id,role,hours_worked)
+values ('E001','P001','Developer',150),
+		('E003','P001','Teaster',100),
+        ('E001','P002','Tech Lead',200),
+        ('E005','P005','Data Scienlist',180),
+        ('E004','P004','Cotent creator',50);
+-- Phần 2 Truy vấn dữ liệu cơ bản   
+-- cập nhật dữ liệu  
+-- câu 3   
+update Departmen
+set location='Floor10'
+where dept_id='D01';
+-- câu 4
+update Project
+set budget= budget * 1.1 and end_date ='2025-07-01'
+where project_id='P005';
+-- xoá dữ liệu 
+-- câu 5
+delete from Assignment
+where hours_worked=0 or role='intern';
+-- truy vấn dữ liệu cơ bản
+-- câu 6
+select emp_id,emp_name 
+from Employee
+where dept_id='D01';
+-- câu 7
+select project_name,start_date 
+from Project
+where project_name like '%System%';
+-- câu 8
+select project_id,project_name 
+from Project 
+order by budget Desc;
+-- câu 9
+select * from Employee
+limit 3;
+-- câu 10
+select project_id,project_name 
+from Project
+limit 3 offset 1;
+-- Phần 3 Truy vấn nâng cao
+-- câu 11
+select assignment_id,emp_name,project_name
+from Assignment
+-- câu 12
+select d.dept_id,d.dep_name ,e.emp_name
+from Departmen d
+left join Employee e
+on d.dept_id= e.dept_id;
+-- câu 15
+select emp_name, email
+from Employee
+where (select project_name from Project where budget>50000);
